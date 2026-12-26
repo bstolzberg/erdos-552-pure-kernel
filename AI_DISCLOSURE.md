@@ -1,0 +1,5 @@
+# AI & Verification Disclosure
+
+- **Human Direction & Verification:** Bob Stolzberg selected the odd-square-neighbor targets ($n = 146, 199$) on Erdos Problem #552, directed the projective-puncture and local-search experiments (`87.6B+` bitboard switch evaluations on Apple Silicon), and ran all standalone C++17 exhaustive dichotomy checks and dual-kernel formal proof replays (`Lean 4.34.1`, `lake exe leanchecker --fresh`, and Rust `Nanoda 0.4.33`).
+- **AI Assistance:** Frontier LLM agents (Gemini 4 Carbon, Claude Opus/Sonnet, and GPT/Codex inside OpenCode) assisted in proving the $PG(2, 13)$ cross-product uniqueness lemma (`Erdos552Er13PunctureDeficitFour.lean`), diagnosing the `4`-missing-edge (`48` floor) vs. `2`-missing-edge (`28` floor) Tangent-Secant / Secant-Secant dichotomy, and authoring the standalone C++17 verifier and negative controls.
+- **Scope & Limitations:** No independent human-mathematician refereeing is claimed. Exact $R(C_4, K_{1,146})$ (whether `158` or `159`) and the asymptotic question of Erdos Problem #552 remain open.
