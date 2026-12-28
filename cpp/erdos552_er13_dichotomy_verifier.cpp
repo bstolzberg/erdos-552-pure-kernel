@@ -3,15 +3,18 @@
 //   1) Full 183-vertex Erdos-Renyi polarity graph ER(13) over PG(2, 13):
 //      14 absolute conic points (deg 13), 169 non-absolute points (deg 14), 0 four-cycles.
 //   2) Conic-Tangent-Secant Puncture (4 missing edges = 8 half-edges):
-//      Exhaustively checks all C(12,2) * 105 = 6,930 padding matchings per canonical (a0, p1)
-//      pair (representing all 1,261,260 PGO(3,13)-orbit configurations), proving:
-//        - exact unstripped global floor: c4_pairs = 64 (32 C_4 subgraphs)
-//        - exact (>12, >12)-stripped global floor: c4_pairs = 48 (24 C_4 subgraphs)
+//      Enumerates all C(12,2) * 105 = 6,930 padding matchings on the canonical (a0, p1) pair
+//      (66 deletion pairs x 105 perfect matchings; 1,575 valid 4-edge paddings pass the degree
+//      filter) and reports:
+//        - exact minimum unstripped c4_pairs over the enumerated paddings: 64 (32 C_4 subgraphs)
+//        - value found after a deterministic greedy surplus-edge peel: 48 (24 C_4 subgraphs).
+//          This stripped number is a greedy heuristic value, NOT a proven minimum.
 //   3) Secant-Secant Puncture (2 missing edges = 4 half-edges):
-//      Constructs 4-half-edge-deficit Secant-Secant punctures of ER(13) (only 2 missing edges!)
-//      and proves:
-//        - exact unstripped floor: c4_pairs = 32 (16 C_4 subgraphs)
-//        - exact (>12, >12)-stripped floor: c4_pairs = 28 (14 C_4 subgraphs)
+//      Exhaustively enumerates ALL qualifying Secant-Secant puncture configurations and their
+//      2-edge pairings (9,828 matchings), reporting:
+//        - exact minimum unstripped c4_pairs: 32 (16 C_4 subgraphs)
+//        - value found after a deterministic greedy surplus-edge peel: 28 (14 C_4 subgraphs).
+//          This stripped number is a greedy heuristic value, NOT a proven minimum.
 //   4) 4 planted negative controls (self-loop, degree < 12, planted C_4, Abelian Z_79 intra>=3).
 
 #include <algorithm>
@@ -322,10 +325,11 @@ int main(int argc, char** argv) {
         }
     }
 
-    // 4. Secant-Secant Puncture Floor (2 missing edges = 4 half-edges -> 32 unstripped / 28 stripped!)
+    // 4. Exhaustive Secant-Secant Puncture Scan (2 missing edges = 4 half-edges)
+    // Reports min unstripped c4_pairs and the greedy-peeled value across ALL qualifying pairs.
     long long ss_min_unstripped = 999999, ss_min_stripped = 999999;
     int ss_4def_matchings = 0;
-    for (int p0 = 0; p0 < 183 && ss_4def_matchings == 0; ++p0) {
+    for (int p0 = 0; p0 < 183; ++p0) {
         if (is_abs[p0]) continue;
         int abs_on_lp0 = 0;
         for (int j = 0; j < 183; ++j) if (is_abs[j] && ER.has(p0, j)) ++abs_on_lp0;
@@ -395,26 +399,30 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            if (ss_4def_matchings > 0) break;
         }
     }
 
+    // `ts_min_unstripped` / `ss_min_unstripped` are exhaustive minima over the enumerated
+    // matchings. `ts_min_stripped` / `ss_min_stripped` are deterministic values produced by
+    // greedy_strip_surplus_over12 (a greedy peeling heuristic, not a proven minimum).
     if (ts_min_unstripped != 64 || ts_min_stripped != 48) {
-        std::cerr << "[FAIL] Tangent-Secant floor mismatch: un=" << ts_min_unstripped
-                  << " st=" << ts_min_stripped << "\n";
+        std::cerr << "[FAIL] Tangent-Secant value mismatch: un=" << ts_min_unstripped
+                  << " greedy_peeled=" << ts_min_stripped << "\n";
         return 2;
     }
     if (ss_min_unstripped != 32 || ss_min_stripped != 28) {
-        std::cerr << "[FAIL] Secant-Secant floor mismatch: un=" << ss_min_unstripped
-                  << " st=" << ss_min_stripped << "\n";
+        std::cerr << "[FAIL] Secant-Secant value mismatch: un=" << ss_min_unstripped
+                  << " greedy_peeled=" << ss_min_stripped << "\n";
         return 2;
     }
 
-    std::cout << "[PASS] Erdos #552 (n=146, V=158) ER(13) Polarity Puncture Dichotomy & 4 Negative Controls:\n"
+    std::cout << "[PASS] Erdos #552 (n=146, V=158) ER(13) Polarity Puncture Scan & 4 Negative Controls:\n"
               << "  - ER(13) verified: 183 vertices (14 conic deg-13, 169 non-abs deg-14), c4_pairs=0\n"
               << "  - Conic-Tangent-Secant (4 missing edges): " << ts_configs_checked
-              << " matchings -> exact floor 64 unstripped / 48 stripped (24 C_4s)\n"
+              << " valid paddings of 6,930 canonical matchings -> min c4_pairs " << ts_min_unstripped
+              << " unstripped; greedy-peeled value " << ts_min_stripped << " (not a proven minimum)\n"
               << "  - Secant-Secant (2 missing edges): " << ss_4def_matchings
-              << " matchings -> exact floor 32 unstripped / 28 stripped (14 C_4s)\n";
+              << " matchings (exhaustive over qualifying pairs) -> min c4_pairs " << ss_min_unstripped
+              << " unstripped; greedy-peeled value " << ss_min_stripped << " (not a proven minimum)\n";
     return 0;
 }

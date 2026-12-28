@@ -46,6 +46,7 @@ cp "${ROOT}/controls/NegativeControls552.lean" "${WORK}/FormalConjecturesUtil/"
 cat > "${WORK}/FormalConjecturesUtil/AuditPunctureDeficitFour.lean" <<'EOF'
 import FormalConjecturesUtil.Erdos552Er13PunctureDeficitFour
 #print axioms erdos_552_n146_er13_puncture_deficit_four
+#print axioms erdos_552_surv158_degree_histogram
 EOF
 
 cat > "${WORK}/FormalConjecturesUtil/AuditTangentSecantPuncture.lean" <<'EOF'
@@ -78,11 +79,19 @@ echo "=== [5/6] Hydrating Mathlib Cache, Building Proofs Sequentially, & Checkin
       exit 1
     fi
   done
-  if lake exe leanchecker --help >/dev/null 2>&1; then
-    lake exe leanchecker --fresh FormalConjecturesUtil.Erdos552Er13PunctureDeficitFour
-    lake exe leanchecker --fresh FormalConjecturesUtil.Erdos552Er13TangentSecantPuncture
-    lake exe leanchecker --fresh FormalConjecturesUtil.Erdos552CyclicNoGo
-  fi
+  # Kernel replay of every declaration in each repo proof module into the imported
+  # (pinned, cache-hydrated) environment. Uses `lake env leanchecker` (the Lean toolchain
+  # binary on PATH). `--fresh` is intentionally not used: it replays the entire transitive
+  # Mathlib import closure into an empty environment, which is not CI-practical for
+  # modules that import Mathlib. A failure here aborts the script (set -e).
+  echo "--- Running leanchecker kernel replay (lake env leanchecker) ---"
+  for mod in \
+    FormalConjecturesUtil.Erdos552Er13PunctureDeficitFour \
+    FormalConjecturesUtil.Erdos552Er13TangentSecantPuncture \
+    FormalConjecturesUtil.Erdos552CyclicNoGo; do
+    lake env leanchecker "$mod"
+  done
+  echo "[PASS] leanchecker kernel replay completed for 3 modules."
 )
 
 echo "=== [6/6] Running Planted Negative-Control Lean Failure Check ==="

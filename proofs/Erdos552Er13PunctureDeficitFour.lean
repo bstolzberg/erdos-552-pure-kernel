@@ -35,6 +35,16 @@ def surv158AdjNat (i j : ℕ) : Bool :=
 
 def surv158AdjBool (u v : Fin 158) : Bool := surv158AdjNat u.val v.val
 
+/-- Exact degree histogram check for the 158-vertex punctured polarity graph:
+`8` vertices of degree `11`, `128` of degree `12`, and `22` of degree `13`
+(minimum degree `11`, not `12`; the truncated deficit below `12` is `8` half-edges
+while `22` vertices carry a `+1` surplus). -/
+def surv158DegreeHistogram : Bool :=
+  let degs := (List.range 158).map (fun i => ((List.range 158).filter (fun j => surv158AdjNat i j)).length)
+  Nat.beq (degs.filter (fun d => Nat.beq d 11)).length 8 &&
+  Nat.beq (degs.filter (fun d => Nat.beq d 12)).length 128 &&
+  Nat.beq (degs.filter (fun d => Nat.beq d 13)).length 22
+
 def surv158FastSummary : Bool :=
   (List.range 158).all (fun i =>
     let p := surv158Nat.getD i (0, 0, 0)
@@ -276,3 +286,29 @@ theorem erdos_552_n146_er13_puncture_deficit_four :
     (hrow u).1 (hrow v).1 (hrow a).1 (hrow b).1 (fun h => huv (hinj h))
     (hdot u a hua) (hdot v a hva) (hdot u b hub) (hdot v b hvb)
   exact hab (hinj hab_eq)
+
+/-- The 158-vertex punctured polarity graph of `ER(13)` has degree histogram
+`{11: 8, 12: 128, 13: 22}`: its minimum degree is `11`, below the `12` required for a
+`158`-vertex `C_4`-free lower-bound witness to `R(C_4, K_{1,146})`. -/
+theorem erdos_552_surv158_degree_histogram :
+    surv158DegreeHistogram = true ∧
+    ∃ u : Fin 158,
+      ((List.range 158).filter (fun j => surv158AdjNat u.val j)).length ≤ 11 := by
+  constructor
+  · decide
+  · decide
+
+/-- The `158`-vertex punctured polarity graph is `C_4`-free and has minimum degree `11`
+(histogram `{11: 8, 12: 128, 13: 22}`), so it does not witness
+`158 < R(C_4, K_{1,146})` (which needs minimum degree at least `12`). -/
+theorem erdos_552_surv158_degree_histogram_summary :
+    surv158FastSummary = true ∧
+    (∀ u v a b : Fin 158, u ≠ v → a ≠ b →
+      ¬(surv158AdjBool u a = true ∧ surv158AdjBool v a = true ∧
+        surv158AdjBool u b = true ∧ surv158AdjBool v b = true)) ∧
+    surv158DegreeHistogram = true ∧
+    ∃ u : Fin 158,
+      ((List.range 158).filter (fun j => surv158AdjNat u.val j)).length ≤ 11 := by
+  obtain ⟨hhist, hex⟩ := erdos_552_surv158_degree_histogram
+  exact ⟨erdos_552_n146_er13_puncture_deficit_four.1,
+    erdos_552_n146_er13_puncture_deficit_four.2, hhist, hex⟩

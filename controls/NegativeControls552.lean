@@ -34,3 +34,16 @@ set_option linter.style.namespace false
 theorem abelian_two_pair_commutativity_c4 {G : Type*} [AddCommGroup G] (x a b : G) :
     (x + a) + b = (x + b) + a := by
   abel
+
+/-- The star-`C_4` Ramsey number `R(C_4, K_{1,n})` of `Erdos #552`
+(`Erdos552.erdos_552.parts.i`). -/
+noncomputable abbrev ramseyC4Star (n : ℕ) : ℕ :=
+  SimpleGraph.graphRamsey (SimpleGraph.cycleGraph 4)
+    (completeBipartiteGraph (Fin 1) (Fin n))
+
+/-- `ramseyC4Star 146` is the `R(C_4, K_{1,146})` Ramsey number that the `n = 146`
+puncture and block-circulant obstruction analysis bears on. -/
+theorem ramseyC4Star_146_def :
+    ramseyC4Star 146 =
+      SimpleGraph.graphRamsey (SimpleGraph.cycleGraph 4)
+        (completeBipartiteGraph (Fin 1) (Fin 146)) := rfl

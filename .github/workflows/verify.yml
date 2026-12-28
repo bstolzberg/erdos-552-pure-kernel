@@ -20,7 +20,7 @@ jobs:
             | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1 --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Run full SHA-256, C++17 self-test, Lean 4.34.1 build, axiom audit, leanchecker --fresh, & negative controls
+      - name: Run full SHA-256, C++17 self-test, Lean 4.34.1 build, axiom audit, leanchecker kernel replay, & negative controls
         run: |
           chmod +x scripts/setup_and_verify.sh
           ./scripts/setup_and_verify.sh
